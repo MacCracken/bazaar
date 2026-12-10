@@ -6,6 +6,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-10
+
+Lockstep release with zugot 1.0.7.
+
+### Changed
+
+- **Toolchain `6.6.2` → `6.7.18`; `[deps.zugot].tag` `1.0.6` → `1.0.7`.** zugot 1.0.7's
+  `dist/zugot.cyr` indexes 536 packages (it was 535) at zugot `5dfbe1c`. Its lock pin is commit
+  `5d0052f`, which matches the tag on GitHub.
+- **`cyrius.lock` regenerated from a fresh resolve.** The resolver kept zugot 1.0.6's commit pin
+  ("fail-closed; delete cyrius.lock to re-pin"), so the lock was deleted and rebuilt by
+  `cyrius deps` from a clean `lib/`. It now has 43 module rows (was 31) and one commit pin. The 12
+  new rows come from 6.7.18's stdlib closure: `chrono`, `math`, `slice`, `poison`, `alloc_cx` and
+  the seven `unicode/` files.
+- **The validator uses `bayan_toml_get_by_cstr`** in place of the deprecated `toml_get`, at all 7
+  call sites in `scripts/validate_recipes.cyr`. bayan 1.11.0 (cyrius 6.7.17) deprecated the bare
+  alias, which forwards to the same function, so nothing changes at run time. Every key is a C
+  string. The extension example in `docs/validator.md` uses the new name too. README's build line
+  now gives the real minimum: cyrius 6.7.17, the first release whose bayan has the typed name.
+- **`scripts/validate_recipes.cyr` was reformatted by `cyrius fmt`** to the canonical
+  continuation indent. Only whitespace changed: the 6.7.18 binary is byte-identical before and
+  after. `cyrius fmt --check` now passes; it failed at 6.6.2 (CI does not run it).
+- The validator binary grew from 501,416 B to 1,141,576 B with 6.7.18's larger stdlib closure.
+
+### Verification (6.6.2 → 6.7.18)
+
+- Host build and `--agnos` build: OK → OK.
+- `sh tests/run.sh`: 13 passed, 0 failed → **13 passed, 0 failed**.
+- `./build/bazaar-validate` over `recipes/`: 90 recipes, 0 errors, 0 warnings (against 535 zugot
+  names) → 90 recipes, 0 errors, 0 warnings (against 536).
+- `cyrius deps --verify`: 31 verified → 43 verified. `cyrius deps --locked`, `cyrius lint`
+  (0 warnings) and `cyrius vet` are clean.
+- `sh benches/run.sh --check`: median 4.251 ms → 4.162 ms. The baseline is 5.549 ms and the check
+  fails above twice that.
+- CI's sequence also passes in a clean copy with no `lib/`: `cyrius deps` → `--verify` → lint →
+  vet → build → validate → `tests/run.sh`. That run left `cyrius.lock` unchanged.
+
 ## [1.0.6] - 2026-09-11
 
 ### Changed

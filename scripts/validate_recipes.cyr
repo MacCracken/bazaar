@@ -6,6 +6,9 @@
 # NOTE: toml parsing now comes from bayan (lib/bayan.cyr) — at the 6.2.x
 # pin the cyrius stdlib dropped its own `toml` module and folded it into
 # bayan, which re-exports the legacy toml_* names via compat aliases.
+# Key lookups use the typed name bayan_toml_get_by_cstr (every key here is a
+# C string): bayan 1.11.0 (cyrius 6.7.17) deprecated the bare toml_get alias,
+# which forwards to the same function.
 # Unlike the old stdlib parser, bayan keeps `[section]` headers separate,
 # so we re-flatten every section's pairs into one namespace (flatten_pairs)
 # to preserve the validator's coarse "key exists *somewhere*" semantics.
@@ -53,7 +56,7 @@ fn report_warn(path, msg) {
 }
 
 fn require_key(pairs, key, path) {
-    if (toml_get(pairs, key) == 0) {
+    if (bayan_toml_get_by_cstr(pairs, key) == 0) {
         str_print(path);
         print_cstr(": error: missing key '");
         print_cstr(key);
@@ -113,11 +116,11 @@ fn collect_bazaar_name(path) {
             }
             # Look for literal "name" followed by = and quoted value
             if (s + 6 < n
-                && load8(buf + s)     == 110   # n
-                && load8(buf + s + 1) ==  97   # a
-                && load8(buf + s + 2) == 109   # m
-                && load8(buf + s + 3) == 101   # e
-            ) {
+              && load8(buf + s)     == 110   # n
+              && load8(buf + s + 1) ==  97   # a
+              && load8(buf + s + 2) == 109   # m
+              && load8(buf + s + 3) == 101   # e
+              ) {
                 var p = s + 4;
                 while (p < n) {
                     var c = load8(buf + p);
@@ -164,7 +167,7 @@ fn check_deps(pairs, path, own_name) {
     var ki = 0;
     while (ki < vec_len(kinds)) {
         var kind = vec_get(kinds, ki);
-        var raw = toml_get(pairs, kind);
+        var raw = bayan_toml_get_by_cstr(pairs, kind);
         if (raw > 0) {
             # The flat-pair parser hands us the array as a raw Str like
             # `["glibc", "wayland", ...]`. We scan for quoted identifiers.
@@ -305,8 +308,8 @@ fn validate_file(path) {
     # Recipes that ship parallel versions (e.g. python3.12 alongside python3.13)
     # or use filesystem-unsafe characters (libsigc++) can opt out by declaring
     # [package].pkgbase — filename stem then must match pkgbase instead.
-    var name = toml_get(pairs, "name");
-    var pkgbase = toml_get(pairs, "pkgbase");
+    var name = bayan_toml_get_by_cstr(pairs, "name");
+    var pkgbase = bayan_toml_get_by_cstr(pairs, "pkgbase");
     if (name > 0) {
         # Block homoglyph attacks — see docs/audit/2026-04-16.md F3.
         if (has_non_ascii(name) == 1) {
@@ -335,8 +338,8 @@ fn validate_file(path) {
         }
     }
 
-    var version = toml_get(pairs, "version");
-    var url = toml_get(pairs, "url");
+    var version = bayan_toml_get_by_cstr(pairs, "version");
+    var url = bayan_toml_get_by_cstr(pairs, "url");
     # Shell-metachar check on version — see docs/audit/2026-04-16.md F5.
     if (version > 0 && version_has_shell_metachar(version) == 1) {
         report_warn(path, "version has shell metachars or leading '-' (command-injection risk in [build])");
@@ -351,7 +354,7 @@ fn validate_file(path) {
         }
     }
 
-    var sha = toml_get(pairs, "sha256");
+    var sha = bayan_toml_get_by_cstr(pairs, "sha256");
     if (sha > 0) {
         var slen = str_len(sha);
         if (slen == 0) {

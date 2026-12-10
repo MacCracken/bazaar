@@ -77,7 +77,7 @@ When nous' fuller `cyml_parse` lands in stdlib, the validator should switch to i
 Additional checks go in `validate_file()`. Pattern:
 
 ```cyr
-var my_field = toml_get(pairs, "my_field");
+var my_field = bayan_toml_get_by_cstr(pairs, "my_field");
 if (my_field > 0 && is_bad(my_field) == 1) {
     report_error(path, "my_field is malformed");
 }
