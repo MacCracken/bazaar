@@ -4,7 +4,7 @@
 
 Community recipe overlay for [AGNOS](https://github.com/MacCracken/agnosticos). Like Arch's AUR, but sitting on top of [zugot](https://github.com/MacCracken/zugot) (the official AGNOS recipe set).
 
-**Current release:** [`1.0.7`](./VERSION) — versioned [in lockstep with zugot](docs/adr/006-zugot-as-cyrius-dep.md); each bazaar tag validates against the matching zugot tag.
+**Current release:** [`1.0.9`](./VERSION) — versioned [in lockstep with zugot](docs/adr/006-zugot-as-cyrius-dep.md); each bazaar tag validates against the matching zugot tag.
 
 **Recipes:** 90 across 8 categories, all `.cyml` ([Cyrius](https://github.com/MacCracken/cyrius) markup, TOML-compatible syntax).
 
@@ -71,6 +71,7 @@ CI runs all of the above on every PR via [`validate-recipes.yml`](.github/workfl
 - **[Contributing](docs/contributing.md)** — how to submit a recipe, what reviewers look for
 - **[Recipe format](docs/recipe-format.md)** — complete schema reference
 - **[Validator](docs/validator.md)** — how the validator works, how to extend it
+- **[Releasing](docs/releasing.md)** — how to follow a zugot release
 - **[ADRs](docs/adr/)** — architectural decisions:
   - [001 — Use `.cyml` over `.toml`](docs/adr/001-cyml-over-toml.md)
   - [002 — Cyrius-native validator](docs/adr/002-cyrius-native-validator.md)

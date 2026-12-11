@@ -6,6 +6,33 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.0.9] - 2026-12-10
+
+Lockstep release with zugot 1.0.9. bazaar skips 1.0.8. No recipe changed.
+
+### Added
+
+- `docs/releasing.md`: how to follow a zugot release, step by step.
+
+### Changed
+
+- **`[deps.zugot].tag` `1.0.7` → `1.0.9`.** zugot 1.0.9's `dist/zugot.cyr` indexes 543 packages (it was 536). Its
+  lock pin is commit `5746874`, which matches the tag on GitHub, and the vendored index is byte-identical to the
+  published one.
+- **`cyrius.lock` regenerated from a fresh resolve.** Only zugot's two lines changed, the commit pin and the index
+  hash. It still has 43 module rows and one commit pin.
+
+### Verification
+
+Every CI step, run in a clean copy with no `lib/` or `build/`:
+
+- `cyrius deps` and `--verify`: 43 verified, and `cyrius.lock` unchanged by the run. `--locked` is clean too.
+- `bazaar-validate`: 90 recipes, 0 errors, 0 warnings, against 543 zugot names. A recipe given a dependency that
+  does not exist fails it, as it should.
+- `sh tests/run.sh`: 13 passed, 0 failed, as at 1.0.7. `cyrius lint`, `cyrius vet` and `cyrius fmt --check` are clean.
+- `sh benches/run.sh --check`: median 4.324 ms (1.0.7: 4.162 ms). The baseline is 5.549 ms.
+- The validator is 1,141,624 B (it was 1,141,576 B). It also builds with `--agnos`.
+
 ## [1.0.7] - 2026-12-10
 
 Lockstep release with zugot 1.0.7.
